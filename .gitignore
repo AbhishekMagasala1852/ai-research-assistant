@@ -1,0 +1,39 @@
+# Virtual Environment
+venv/
+env/
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Data Files
+backend/data/documents/*
+backend/data/chunks/*
+backend/data/models/*
+
+# Vector Database
+backend/vector_db/*
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Uploads
+backend/uploads/*
+
+# Test files
+sample.pdf
+test.pdf

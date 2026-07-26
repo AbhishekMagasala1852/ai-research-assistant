@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Research Assistant</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            padding: 30px 0;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        .tab-btn {
+            padding: 12px 25px;
+            border: none;
+            background: #f0f0f0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: #555;
+        }
+
+        .tab-btn:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .input-group input,
+        .input-group textarea,
+        .input-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            font-family: inherit;
+        }
+
+        .input-group input:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .file-upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .file-upload-area:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .file-upload-area i {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .file-upload-area p {
+            color: #666;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .response-area {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            display: none;
+        }
+
+        .response-area.show {
+            display: block;
+        }
+
+        .response-area .sources {
+            margin-top: 10px;
+            padding: 10px;
+            background: #e8f0fe;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .response-area .sources i {
+            color: #667eea;
+            margin-right: 5px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .loading i {
+            font-size: 2rem;
+            color: #667eea;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .document-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .document-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .document-item .name {
+            font-weight: 600;
+        }
+
+        .document-item .meta {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #667eea;
+            color: white;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .analytics-card {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .analytics-card .number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .analytics-card .label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .status-message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .status-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status-message.info {
+            background: #cce5ff;
+            color: #004085;
+            border: 1px solid #b8daff;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8rem; }
+            .tabs { flex-direction: column; }
+            .tab-btn { width: 100%; }
+            .analytics-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-robot"></i> AI Research Assistant</h1>
+        <p>Upload documents, ask questions, and get answers with citations</p>
+    </div>
+
+    <div class="main-card">
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="ask">
+                <i class="fas fa-question-circle"></i> Ask
+            </button>
+            <button class="tab-btn" data-tab="upload">
+                <i class="fas fa-upload"></i> Upload
+            </button>
+            <button class="tab-btn" data-tab="search">
+                <i class="fas fa-search"></i> Search
+            </button>
+            <button class="tab-btn" data-tab="documents">
+                <i class="fas fa-file-alt"></i> Documents
+            </button>
+            <button class="tab-btn" data-tab="analytics">
+                <i class="fas fa-chart-bar"></i> Analytics
+            </button>
+        </div>
+
+        <!-- Tab: Ask Questions -->
+        <div class="tab-content active" id="tab-ask">
+            <h2><i class="fas fa-question-circle"></i> Ask a Question</h2>
+            <p style="color: #666; margin-bottom: 20px;">Ask questions about your uploaded documents</p>
+
+            <div class="input-group">
+                <label for="questionInput">Your Question:</label>
+                <textarea id="questionInput" placeholder="e.g., What is Artificial Intelligence?">What is Artificial Intelligence?</textarea>
+            </div>
+
+            <button class="btn" onclick="askQuestion()">
+                <i class="fas fa-paper-plane"></i> Ask
+            </button>
+
+            <div class="loading" id="askLoading">
+                <i class="fas fa-spinner"></i> Thinking...
+            </div>
+
+            <div class="response-area" id="askResponse">
+                <h4><i class="fas fa-comment"></i> Answer:</h4>
+                <div id="answerText"></div>
+                <div class="sources" id="answerSources"></div>
+            </div>
+        </div>
+
+        <!-- Tab: Upload -->
+        <div class="tab-content" id="tab-upload">
+            <h2><i class="fas fa-upload"></i> Upload Document</h2>
+            <p style="color: #666; margin-bottom: 20px;">Upload PDF documents to your knowledge base</p>
+
+            <div class="file-upload-area" id="uploadArea">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p><strong>Click to upload</strong> or drag and drop</p>
+                <p style="font-size: 0.85rem; color: #999;">Supported: PDF files</p>
+                <input type="file" id="fileInput" accept=".pdf" multiple style="display: none;">
+            </div>
+
+            <button class="btn" onclick="uploadDocuments()" style="margin-top: 15px;">
+                <i class="fas fa-cloud-upload-alt"></i> Upload Files
+            </button>
+
+            <div id="uploadStatus"></div>
+        </div>
+
+        <!-- Tab: Search -->
+        <div class="tab-content" id="tab-search">
+            <h2><i class="fas fa-search"></i> Semantic Search</h2>
+            <p style="color: #666; margin-bottom: 20px;">Search across all your documents semantically</p>
+
+            <div class="input-group">
+                <label for="searchInput">Search Query:</label>
+                <input type="text" id="searchInput" placeholder="e.g., neural networks" />
+            </div>
+
+            <button class="btn" onclick="semanticSearch()">
+                <i class="fas fa-search"></i> Search
+            </button>
+
+            <div class="loading" id="searchLoading">
+                <i class="fas fa-spinner"></i> Searching...
+            </div>
+
+            <div class="response-area" id="searchResults">
+                <h4><i class="fas fa-list"></i> Results:</h4>
+                <div id="searchResultsList"></div>
+            </div>
+        </div>
+
+        <!-- Tab: Documents -->
+        <div class="tab-content" id="tab-documents">
+            <h2><i class="fas fa-file-alt"></i> My Documents</h2>
+            <p style="color: #666; margin-bottom: 20px;">All your uploaded documents</p>
+
+            <button class="btn" onclick="listDocuments()">
+                <i class="fas fa-refresh"></i> Refresh
+            </button>
+
+            <div class="document-list" id="documentList" style="margin-top: 15px;">
+                <p style="color: #999;">Click refresh to load documents</p>
+            </div>
+        </div>
+
+        <!-- Tab: Analytics -->
+        <div class="tab-content" id="tab-analytics">
+            <h2><i class="fas fa-chart-bar"></i> Analytics</h2>
+            <p style="color: #666; margin-bottom: 20px;">Usage statistics for your knowledge base</p>
+
+            <button class="btn" onclick="getAnalytics()">
+                <i class="fas fa-refresh"></i> Refresh
+            </button>
+
+            <div id="analyticsData" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = 'http://localhost:8000';
+
+    // Tab switching with auto-refresh
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            const tabId = 'tab-' + this.dataset.tab;
+            document.getElementById(tabId).classList.add('active');
+            
+            // Auto-refresh data when switching to certain tabs
+            if (this.dataset.tab === 'documents') {
+                listDocuments();
+            }
+            if (this.dataset.tab === 'analytics') {
+                getAnalytics();
+            }
+        });
+    });
+
+    // File upload drag and drop
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+
+    uploadArea.addEventListener('click', () => fileInput.click());
+
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.style.borderColor = '#764ba2';
+        uploadArea.style.background = '#e8f0fe';
+    });
+
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.style.borderColor = '#ddd';
+        uploadArea.style.background = '#fafafa';
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.style.borderColor = '#ddd';
+        uploadArea.style.background = '#fafafa';
+        fileInput.files = e.dataTransfer.files;
+    });
+
+    // ===== ASK QUESTION =====
+    async function askQuestion() {
+        const question = document.getElementById('questionInput').value.trim();
+        if (!question) {
+            showStatus('Please enter a question.', 'error');
+            return;
+        }
+
+        const responseArea = document.getElementById('askResponse');
+        const loading = document.getElementById('askLoading');
+
+        responseArea.classList.remove('show');
+        loading.classList.add('show');
+
+        try {
+            const res = await fetch(`${API_BASE}/ask?question=${encodeURIComponent(question)}&top_k=5`, {
+                method: 'POST'
+            });
+            const data = await res.json();
+
+            loading.classList.remove('show');
+            responseArea.classList.add('show');
+
+            document.getElementById('answerText').textContent = data.answer || 'No answer available';
+
+            const sourcesDiv = document.getElementById('answerSources');
+            if (data.sources && data.sources.length > 0) {
+                sourcesDiv.innerHTML = '<strong><i class="fas fa-book"></i> Sources:</strong><br>';
+                data.sources.forEach(s => {
+                    sourcesDiv.innerHTML += `<span>📄 ${s.document_name || 'Unknown'} (Page ${s.page || 'N/A'})</span><br>`;
+                });
+            } else {
+                sourcesDiv.innerHTML = '';
+            }
+        } catch (error) {
+            loading.classList.remove('show');
+            showStatus('Error: ' + error.message, 'error');
+        }
+    }
+
+    // ===== UPLOAD DOCUMENTS =====
+    function uploadDocuments() {
+        const files = fileInput.files;
+        if (files.length === 0) {
+            showStatus('Please select one or more PDF files.', 'error');
+            return;
+        }
+
+        const formData = new FormData();
+        for (let file of files) {
+            formData.append('files', file);
+        }
+
+        showStatus('📤 Uploading...', 'info');
+
+        fetch(`${API_BASE}/upload`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            const results = data.results || [];
+            let success = results.filter(r => r.status === 'success');
+            let failed = results.filter(r => r.status === 'failed');
+
+            let msg = `✅ ${success.length} file(s) uploaded successfully.`;
+            if (failed.length > 0) {
+                msg += ` ❌ ${failed.length} failed.`;
+            }
+            showStatus(msg, success.length > 0 ? 'success' : 'error');
+            fileInput.value = '';
+            
+            // Refresh document list and analytics after upload
+            listDocuments();
+            getAnalytics();
+        })
+        .catch(err => showStatus('❌ Error: ' + err.message, 'error'));
+    }
+
+    // ===== SEMANTIC SEARCH =====
+    async function semanticSearch() {
+        const query = document.getElementById('searchInput').value.trim();
+        if (!query) {
+            showStatus('Please enter a search query.', 'error');
+            return;
+        }
+
+        const loading = document.getElementById('searchLoading');
+        const resultsDiv = document.getElementById('searchResults');
+
+        resultsDiv.classList.remove('show');
+        loading.classList.add('show');
+
+        try {
+            const res = await fetch(`${API_BASE}/search?query=${encodeURIComponent(query)}&top_k=5`, {
+                method: 'POST'
+            });
+            const data = await res.json();
+
+            loading.classList.remove('show');
+            resultsDiv.classList.add('show');
+
+            const list = document.getElementById('searchResultsList');
+            list.innerHTML = '';
+
+            if (data.results && data.results.length > 0) {
+                data.results.forEach(item => {
+                    list.innerHTML += `
+                        <div style="padding: 10px; background: #f8f9fa; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid #667eea;">
+                            <div><strong>📄 ${item.document_name || 'Unknown'}</strong> <span style="color: #667eea; font-size: 0.85rem;">(Score: ${(item.relevance_score || 0).toFixed(2)})</span></div>
+                            <div style="font-size: 0.9rem; color: #555; margin-top: 5px;">${item.content || ''}</div>
+                        </div>
+                    `;
+                });
+            } else {
+                list.innerHTML = '<p style="color: #999;">No results found.</p>';
+            }
+        } catch (error) {
+            loading.classList.remove('show');
+            showStatus('Error: ' + error.message, 'error');
+        }
+    }
+
+    // ===== LIST DOCUMENTS =====
+    async function listDocuments() {
+        const list = document.getElementById('documentList');
+        list.innerHTML = '<p style="color: #999;">🔄 Loading documents...</p>';
+        
+        try {
+            const res = await fetch(`${API_BASE}/documents`, {
+                method: 'GET',
+                headers: {
+                    'Cache-Control': 'no-cache',
+                    'Pragma': 'no-cache'
+                }
+            });
+            const data = await res.json();
+
+            if (data.documents && data.documents.length > 0) {
+                list.innerHTML = data.documents.map(doc => `
+                    <div class="document-item">
+                        <div>
+                            <div class="name">${doc.name}</div>
+                            <div class="meta">📄 ${doc.total_pages || 0} pages | ${doc.total_chunks || 0} chunks</div>
+                            <div class="meta">📅 ${new Date(doc.upload_timestamp).toLocaleDateString()}</div>
+                            <div class="meta">🆔 ${doc.id ? doc.id.substring(0, 8) + '...' : 'N/A'}</div>
+                        </div>
+                        <div>
+                            <span class="badge">${doc.category || 'Uncategorized'}</span>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                list.innerHTML = '<p style="color: #999;">📭 No documents uploaded yet. Click Upload to add documents.</p>';
+            }
+        } catch (error) {
+            list.innerHTML = `<p style="color: red;">❌ Error loading documents: ${error.message}</p>`;
+            console.error('Error fetching documents:', error);
+        }
+    }
+
+    // ===== GET ANALYTICS =====
+    async function getAnalytics() {
+        const container = document.getElementById('analyticsData');
+        container.innerHTML = '<p style="color: #999;">🔄 Loading analytics...</p>';
+        
+        try {
+            const res = await fetch(`${API_BASE}/analytics`, {
+                method: 'GET',
+                headers: {
+                    'Cache-Control': 'no-cache',
+                    'Pragma': 'no-cache'
+                }
+            });
+            const data = await res.json();
+
+            const categories = data.categories || {};
+            let categoryHtml = Object.entries(categories).map(([key, val]) =>
+                `<span class="badge" style="margin: 3px;">${key}: ${val}</span>`
+            ).join(' ');
+
+            container.innerHTML = `
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <div class="number">${data.total_documents || 0}</div>
+                        <div class="label">📚 Total Documents</div>
+                    </div>
+                    <div class="analytics-card">
+                        <div class="number">${data.total_chunks || 0}</div>
+                        <div class="label">📄 Total Chunks</div>
+                    </div>
+                    <div class="analytics-card">
+                        <div class="number">${Object.keys(categories).length || 0}</div>
+                        <div class="label">🏷️ Categories</div>
+                    </div>
+                </div>
+                <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 10px;">
+                    <strong>📂 Categories:</strong><br>
+                    ${categoryHtml || 'No categories yet'}
+                </div>
+                ${data.most_recent && data.most_recent.length > 0 ? `
+                    <div style="margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 10px;">
+                        <strong>📋 Most Recent Documents:</strong><br>
+                        ${data.most_recent.slice(0, 5).map(d => `📄 ${d.name} (${new Date(d.upload_timestamp).toLocaleDateString()})`).join('<br>')}
+                    </div>
+                ` : ''}
+            `;
+        } catch (error) {
+            container.innerHTML = `<p style="color: red;">❌ Error loading analytics: ${error.message}</p>`;
+            console.error('Error fetching analytics:', error);
+        }
+    }
+
+    // ===== SHOW STATUS =====
+    function showStatus(message, type = 'info') {
+        const statusDiv = document.getElementById('uploadStatus') || document.createElement('div');
+        statusDiv.id = 'uploadStatus';
+        statusDiv.className = `status-message ${type}`;
+        statusDiv.textContent = message;
+
+        const container = document.querySelector('.main-card');
+        if (!document.getElementById('uploadStatus')) {
+            container.insertBefore(statusDiv, container.querySelector('.tab-content'));
+        } else {
+            document.getElementById('uploadStatus').replaceWith(statusDiv);
+        }
+
+        setTimeout(() => {
+            const el = document.getElementById('uploadStatus');
+            if (el) el.remove();
+        }, 10000);
+    }
+
+    // Load documents and analytics on page load
+    document.addEventListener('DOMContentLoaded', () => {
+        listDocuments();
+        getAnalytics();
+    });
+
+    // Enter key support for search
+    document.getElementById('searchInput').addEventListener('keyup', (e) => {
+        if (e.key === 'Enter') semanticSearch();
+    });
+
+    // Ctrl+Enter for ask
+    document.getElementById('questionInput').addEventListener('keyup', (e) => {
+        if (e.key === 'Enter' && e.ctrlKey) askQuestion();
+    });
+</script>
+
+</body>
+</html>
